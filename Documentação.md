@@ -30,5 +30,61 @@ MAIN:               ; Set up Timer 0 for a 1-second delay
 
 ; Start Timer 0
     SETB TR0        ; Starts counter
-    MOV DPTR, #SEGMENT_TABLE ;
+    MOV DPTR, #SEGMENT_TABLE ; 
+    MOV R0, #0      ; Initialize register at value 0
+    MOV R1, #0      ; Initialize register at value 0. This register stores time.
+    MOV R2, #0      ; Initialize register at value 0. This one also stores time.
+    MOV R3, #0      ; Initialize register at value 0. This register stores which number is being displayed
+    CLR A           ; Clears accumulator
+    MOVC A, @A+DPTR ; Move byte de código relativo ao DPTR para o acumulador
+    MOV P1, A       ; Moves acumulator to pin 1, this makes the display to show the number 0.
+    SJMP FASTER     ; Initializes A so that the counter updates every 0.25s
+
+MAIN_LOOP:            ; MAIN_LOOP subroutine waits for the user to change the counting frequency.
+    JNB P2.0, FASTER  ; If user presses the SW0 button, then revert back to updating every 0.25s by jumping to FASTER subroutine.
+    JNB P2.1, SLOWER  ; If user presses the SW1 button, then start updating every 1s by jumping to SLOWER subroutine.
+    SJMP MAIN_LOOP    ; If user does not press any button, continue waiting.
+
+FASTER:             ; Soubroutine for faster counting: update every 0.25s
+    MOV A, #3       ; Set A to the number 3
+    SJMP MAIN_LOOP  ; Jump unconditionally to MAIN_LOOP
+
+SLOWER:             ; Subroutine for slower counting: update every 1s
+    MOV A, #15      ; Set A to the number 15
+    SJMP MAIN_LOOP  ; Jump unconditionally to subroutine MAIN_LOOP
+
+; Timer 0 interrupt handler
+    ORG 0BH         ; Set Timer Interrupt subroutine address
+TIMER0_ISR:
+    INC R1                    ; Adds one to the first buffer
+    CJNE R1, #0xFA, NOT_EQUAL ; If R1 not equal to 250, then go to subroutine NOT_EQUAL
+    INC R2                    ; Increment second time buffer
+    MOV R1, #0                ; Move the number 0 to R1
+    MOV R0, A                 ; Store in R0 the content of the accumulator
+    SUBB A, R2                ; Subtract value at R2 from A.
+    JNC CONDITIONAL_OP        ; Jump to CONDITIONAL_OP if carry flag is equal to zero, in other words, when A is greater or equal to R2.
+    MOV R2 ,#0                ; Otherwise, set R2 to zero and
+    SJMP UPDATE_DISPLAY       ; Update display to show next number.
+
+CONDITIONAL_OP:               ; This subroutine is an operation that is performed conditionally.
+    MOV A, R0                 ; Move accumulator to R0
+
+NOT_EQUAL:
+    CLR TF0         ; Clear Timer 0 overflow flag 
+    RETI            ; Return subroutine
+
+    ORG 60H               ; Set Update Display subroutine address
+UPDATE_DISPLAY:           ; Self-explanatory
+    INC R3                ; Increments the number being displayed
+    MOV A, R3             ; Moves offset to accumulator
+    CJNE A, #10, DISPLAY  ; If R3 is different than 10, then jump to display subroutine immediately.
+    MOV R3, #0            ; Go back to displaying zero, if R3 == 10.
+
+DISPLAY:                  ; Displays number stored in R3 on the 7 segment display.
+    MOV A, R3             ; Set accumulator to the value in R3
+    MOVC A, @A+DPTR       ; Move byte de código relativo ao DPTR para o acumulador
+    MOV P1, A             ; Displays the hexadecimal code stored in A on the display
+    MOV A, R0             ; Return value
+    SJMP NOT_EQUAL        ; Jump unconditionally to NOT_EQUAL
+END
 ```
