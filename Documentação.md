@@ -38,8 +38,15 @@ Por fim, como descobrimos o valor inicial? Neste caso, assumindo um cristal de $
 $$\Large valor_{o} = 65535 - \frac{8\cdot10^{6}}{32\cdot 4} = 3035$$
 
 Que em hexadecimal corresponde a **0x0BDB**!
-### Interrupções no PIC18F4550
 
+### Interrupções no PIC18F4550
+Como uma breve recapitulação, devemos lembrar que **interrupções** são sinais emitidos por hardware ou software que interrompem a execução principal de um programa para tratar um evento específico. Elas permitem que o sistema responda imediatamente a certas condições, como ações de I/O, eventos de temporização ou outras condições de hardware, antes de retornar à execução normal.
+
+O PIC18F4550 possui um sistema de interrupções que inclui uma variedade de fontes de interrupção, mas voltaremos nossa atenção para as **externas** e de **temporização**.
+
+As interrupções externas são disparadas por eventos externos ao microcontrolador, como a mudança de estado em um pino de I/O, e muito comuns em aplicações que necessitam responder a ações do usuário (como pressionar um botão) ou a sinais de sensores. Já as de temporização, ocorrem em resposta ao fenômeno de  **overflow** do registrador de Timer (fenômeno já discutido anteriormente).
+
+Essas interrupções, asssim como muitas outras, desencadeiam o que é chamado de **ISRs**, ou Rotina de Serviço de Interrupção, que são trechos de código executados após o ocorrimento de uma interrupção. Sendo o que define de fato a resposta do microcontrolador a eventos citados.
 
 ### *Look Up Table* (LUT) para interação com o Display
 
