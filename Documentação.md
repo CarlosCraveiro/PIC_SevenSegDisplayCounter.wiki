@@ -1,5 +1,5 @@
 # Documentação do Projeto
-Bem vindo a página da documentação do projeto em Português Brasileiro!
+Bem vindo a página da documentação do projeto em Português Brasileiro 🇧🇷!
 
 Gostaria de mencionar que este projeto foi desenvolvido para a disciplina [**SEL0614- Aplicação de Microprocessadores**](https://uspdigital.usp.br/jupiterweb/obterDisciplina?nomdis=&sgldis=SEL0614) da Universidade de São Paulo, ministrada pelo Prof. Dr. Pedro Oliveira, durante o 2º Semestre de 2023.
 
@@ -8,8 +8,45 @@ Gostaria de mencionar que este projeto foi desenvolvido para a disciplina [**SEL
 - **Introdução**: Explicação dos conceitos utilizados e detalhes sobre o PIC18F4550;
 - **Implementação**: Explicação de como foi feita a implementação e seus detalhes;
 - **Comparação com Implementação em Assembly 8051**: Discussão sobre vantagens e desvantagens do Projeto.
+
+
 ## Introdução
+Serão abordados os conceitos chave para a compreensão do funcionamento do código:
+
+### Temporização
+
+A temporização em microcontroladores se dá, em suma, através da regulação do tempo em que um registrador (**timer**) leva para **transbordar** (sofrer overflow). Mas, como regulamos esse tempo?
+
+Muito simples! Como se trata de um registrador, podemos escolher em que valor iniciamos a contagem e assim regular o período entre os **overflows**. Assumindo um **timer** de **16 bits** (valor máximo **0xFFFF** ou **65535**):
+
+$$\Large T_{overflow} = \frac{65535 - valor_{o}}{F_{interna}}$$
+
+Onde $T_{overflow}$ é o tempo de transborda, $valor_{o}$ é o valor inicial do registrador e $F_{interna}$ é a frequência entre incrementos do registrador (definida internamente).
+
+Contudo, e se quisermos um ajuste maior dos tempos possíveis para uma dada frequência interna fixa? Neste caso, precisamos levar em consideração o chamado **pré-escalador** (prescaler). Mas o que seria isso? O **pré-escalador** é uma ferramenta que nos permite pré escalar uma dada frequência de referência e fornecer um novo valor frequência escalado da referência. No caso o **pré-escalador** do PIC18F4550, ele é definido por software e fornece novos valores de frequência menores que a frequência de referência (permitindo assim a escolha de períodos maiores).
+
+Neste caso, o período de overflow para um **prescale** de **1:32** seria:
+
+$$\Large T_{overflow} = \frac{32\cdot(65535 - valor_{o})}{F_{interna}}$$
+
+Considerando que para o PIC18F4550 a frequência usada no **timer** é sempre $1/4$ da frequência do cristal oscilador $F_{osc}, a formula completa seria:
+
+$$\Large T_{overflow} = \frac{4\cdot32\cdot(65535 - valor_{o})}{F_{osc}}$$
+
+Por fim, como descobrimos o valor inicial? Neste caso, assumindo um cristal de $8MHz$, teríamos:
+
+$$\Large valor_{o} = 65535 - \frac{8\cdot10^{6}}{32\cdot 4} = 3035$$
+
+Que em hexadecimal corresponde a **0x0BDB**!
+### Interrupções no PIC18F4550
+
+
+### *Look Up Table* (LUT) para interação com o Display
+
+
 ## Implementação
+
+
 ## Comparação com Implementação em Assembly 8051
 ```asm
 ORG 0  ; Set start of program
