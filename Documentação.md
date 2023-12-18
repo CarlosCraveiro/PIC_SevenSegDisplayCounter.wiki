@@ -1,5 +1,13 @@
 # Documentação do Projeto
+Bem vindo a página da documentação do projeto em Português Brasileiro!
+
+Gostaria de mencionar que este projeto foi desenvolvido para a disciplina [**SEL0614- Aplicação de Microprocessadores**](https://uspdigital.usp.br/jupiterweb/obterDisciplina?nomdis=&sgldis=SEL0614) da Universidade de São Paulo, ministrada pelo Prof. Dr. Pedro Oliveira, durante o 2º Semestre de 2023.
+
+
 ## Sumário
+- **Introdução**: Explicação dos conceitos utilizados e detalhes sobre o PIC18F4550;
+- **Implementação**: Explicação de como foi feita a implementação e seus detalhes;
+- **Comparação com Implementação em Assembly 8051**: Discussão sobre vantagens e desvantagens do Projeto.
 ## Introdução
 ## Implementação
 ## Comparação com Implementação em Assembly 8051
