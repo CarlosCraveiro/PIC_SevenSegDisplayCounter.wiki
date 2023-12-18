@@ -29,11 +29,11 @@ Neste caso, o período de overflow para um **prescale** de **1:32** seria:
 
 $$\Large T_{overflow} = \frac{32\cdot(65535 - valor_{o})}{F_{interna}}$$
 
-Considerando que para o PIC18F4550 a frequência usada no **timer** é sempre $1/4$ da frequência do cristal oscilador $F_{osc}, a formula completa seria:
+Considerando que para o PIC18F4550 a frequência usada no **timer** é sempre $1/4$ da frequência do cristal oscilador $F_{osc}$, a formula completa seria:
 
 $$\Large T_{overflow} = \frac{4\cdot32\cdot(65535 - valor_{o})}{F_{osc}}$$
 
-Por fim, como descobrimos o valor inicial? Neste caso, assumindo um cristal de $8MHz$, teríamos:
+Por fim, como descobrimos o valor inicial? Neste caso, assumindo um cristal de $8\,MHz$ e um $T_{overflow}$ de 1s, teríamos:
 
 $$\Large valor_{o} = 65535 - \frac{8\cdot10^{6}}{32\cdot 4} = 3035$$
 
