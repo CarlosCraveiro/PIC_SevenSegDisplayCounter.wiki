@@ -83,6 +83,7 @@ void setup_timer(void) {
     T0CONbits.T0PS = 0b100; // 1:32 Prescale 
 }
 ```
+O Timer0 foi utilizado como Timer e configurado como consta acima.
 
 ```c
 /* Set up Global Interrupts */
@@ -110,6 +111,7 @@ void setup_interrupts(void) {
     INTCON2bits.INTEDG1 = 1;// rising edge for INT1
 }
 ```
+As configurações de interrupts constam acima. Destaca-se que a escolha de INT1 como prioridade baixa se deu por motivos de aprendizado (utilizar mais funcionalidades do PIC18F4550) do que por requisitos de aplicação.
 
 ```c
 //Some code
@@ -120,13 +122,19 @@ void high_isr(void) __interrupt(1) {
 void low_isr(void) __interrupt(2) {
 //Some code
 ```
+As ISRs foram declaradas como consta acima. A diretiva de compilação `__interrupt` indica que se trata de uma interrupção e os códigos `(1)` High e `(2)` Low indicam o tipo.
 
 ```c
+#define ISR_RB1_FLAG INTCON3bits.INT1IF 
 // Some Code
 // Checks RB1 Interrupt
     if (ISR_RB1_FLAG == 1) {
-// More Code
+        // More Code
+        ISR_RB1_FLAG = 0; // Clears Interrupt Service Routine Flag
+    }
+// Other Code
 ```
+Dentro das ISRs, cada trecho de interrupção verifica se o evento que desencadeou corresponde ao seu respectivo evento indicado pela flag, e caso seja, o trecho é executado e ao fim a flag de interrupt é limpa.
 
 ### Detalhes sobre a LUT
 ```c
@@ -141,6 +149,7 @@ unsigned int ssg_lut[10];
 SSG_DISPLAY = DISPLAY(counter); // Displays the counter at SSG Display
 // More Code
 ```
+A LUT utilizada foi implementada como um array, inicializado por uma função chamada `configure_ssg_lut()` e é chamada pela Macro Display que assegura que não haja busca de um index não populado.
 
 ## Comparação com Implementação em Assembly 8051
 O código em assembly anexo a esta seção foi desenvolvido para a mesma aplicação (apenas algumas leves diferenças na especificação), mas visando o uso do microcontrolador 8051 ao invés de PICs da família 18.
