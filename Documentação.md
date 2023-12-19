@@ -52,18 +52,26 @@ Essas interrupções, asssim como muitas outras, desencadeiam o que é chamado d
 Uma tabela de consulta (Look Up Table, LUT) é uma perfeita solução para a conversão de valores em decimal para o padrão correspondente em um display de sete segmentos, principalmente se for implementada utilizando um array. Nesse caso, armazena-se em uma dada posição, o símbolo cujo padrão corresponde a representação do valor decimal do index correspondente.
 
 ## Implementação
+A implementação detalhada pode ser obtida observando o código `src/main.c`, mas destacando pontos relevantes:
+### Valor Inicial do Timer
 ```c
 struct {
     volatile int high;
     volatile int low;
 } timer;
 ```
-```
+Definiu-se uma struct global com  dois campos (8bits cada), que representam o valor inicial do timer de 16bits.
+
+```c
+// Some Code
 // Sets period to 1s
         timer.high = 0x0B;
         timer.low = 0xDC;
+// More Code
 ```
+O valor do timer ao longo do código foi configurado como consta acima.
 
+### Configurações de Timer e Interrupções
 ```c
 /* Setups Timer0 */
 void setup_timer(void) { 
@@ -114,8 +122,24 @@ void low_isr(void) __interrupt(2) {
 ```
 
 ```c
- // Checks RB1 Interrupt
-    if (ISR_RB1_FLAG == 1) { 
+// Some Code
+// Checks RB1 Interrupt
+    if (ISR_RB1_FLAG == 1) {
+// More Code
+```
+
+### Detalhes sobre a LUT
+```c
+unsigned int ssg_lut[10];
+//Some Code
+/* Seven Segments LUT Configuration */
+// Macro for use the LUT
+#define DISPLAY(VALUE) (\
+    (VALUE >= 0 && VALUE <= 9)? ssg_lut[VALUE] : 0x00 \
+)
+//Other Code
+SSG_DISPLAY = DISPLAY(counter); // Displays the counter at SSG Display
+// More Code
 ```
 
 ## Comparação com Implementação em Assembly 8051
