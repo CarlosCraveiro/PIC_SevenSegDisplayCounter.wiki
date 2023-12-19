@@ -52,7 +52,71 @@ Essas interrupções, asssim como muitas outras, desencadeiam o que é chamado d
 Uma tabela de consulta (Look Up Table, LUT) é uma perfeita solução para a conversão de valores em decimal para o padrão correspondente em um display de sete segmentos, principalmente se for implementada utilizando um array. Nesse caso, armazena-se em uma dada posição, o símbolo cujo padrão corresponde a representação do valor decimal do index correspondente.
 
 ## Implementação
+```c
+struct {
+    volatile int high;
+    volatile int low;
+} timer;
+```
+```
+// Sets period to 1s
+        timer.high = 0x0B;
+        timer.low = 0xDC;
+```
 
+```c
+/* Setups Timer0 */
+void setup_timer(void) { 
+    T0CONbits.TMR0ON = 0b0; // Timer0 Turn OFF
+    T0CONbits.T08BIT = 0b0; // 16 bit counter
+    T0CONbits.T0CS = 0b0;   // Internal Instruction Cycle Clock (CLKO)
+    T0CONbits.T0SE = 0b0;   // Low->High trigger
+    T0CONbits.PSA = 0b0;    // Enable Prescale
+    T0CONbits.T0PS = 0b110; // 1:32 Prescale 
+}
+```
+
+```c
+/* Set up Global Interrupts */
+void setup_interrupts(void) {
+    /* General Interrupt configuration */
+    INTCONbits.GIEH = 1;    // Enables High Priority Interrupts
+    INTCONbits.GIEL = 1;    // Enables Low Priority Interrupts
+    RCONbits.IPEN = 1;      // Enable priority levels for interrupts (handle both high and low)
+
+    /* Enable and priorizes timer interrupts */
+    ISR_TIMER_FLAG = 0;     // Clears Interrupt Timer Flag 
+    INTCONbits.TMR0IE = 1;  // Enable Timer0 Interrupt
+    INTCON2bits.TMR0IP = 1; // Set Timer0 Interrupt as a High Priority Interrupt
+
+    /* Enable and priorizes external interrupts */
+    ISR_RB0_FLAG = 0;       // Clears Interrupt for RB0(INT0) Flag
+    ISR_RB1_FLAG = 0;       // Clears Interrupt for RB1(INT1) Flag
+    INTCON3bits.INT1IP = 0; // Set Priority INT1 to high
+                            // Priority of INT0 is immutably High 
+    INTCONbits.INT0IE = 1;  // Enable INT0 as External Interrupt
+    INTCON3bits.INT1IE = 1; // Enable INT1 as External Interrupt
+
+    // Sets interruption to rising edge trigger
+    INTCON2bits.INTEDG0 = 1;// rising edge for INT0
+    INTCON2bits.INTEDG1 = 1;// rising edge for INT1
+}
+```
+
+```c
+//Some code
+/* High Interrupt Service Routine (Deals with INT0 and Timer0 Interrupt) */
+void high_isr(void) __interrupt(1) {
+//Some code
+/* Low Interrupt Service Routine (Deals with INT1) */
+void low_isr(void) __interrupt(2) {
+//Some code
+```
+
+```c
+ // Checks RB1 Interrupt
+    if (ISR_RB1_FLAG == 1) { 
+```
 
 ## Comparação com Implementação em Assembly 8051
 O código em assembly anexo a esta seção foi desenvolvido para a mesma aplicação (apenas algumas leves diferenças na especificação), mas visando o uso do microcontrolador 8051 ao invés de PICs da família 18.
