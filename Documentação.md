@@ -55,7 +55,39 @@ Uma tabela de consulta (Look Up Table, LUT) é uma perfeita solução para a con
 
 
 ## Comparação com Implementação em Assembly 8051
+O código em assembly anexo a esta seção foi desenvolvido para a mesma aplicação (apenas algumas leves diferenças na especificação), mas visando o uso do microcontrolador 8051 ao invés de PICs da família 18.
+
+As principais diferenças observadas no desenvolvimento de ambos os projetos foram:
+
+### Vantagens:
+- **Maior legibilidade do código final**:
+
+Principalmente pela possibilidade do uso de Macros, Variáveis, Structs, Arrays e outras features da linguagem C que são facilmente compreendidas por outros programadores.
+
+- **Desenvolvimento menos custoso**:
+
+Parte significativa do processo configuração do microcontrolador foi abstraída para o uso de diretivas de compilação, e configuração de Macros, o que facilitou o processo de implementação do código. Além, de que, o uso das já citadas estruturas básicas da linguagem permitiram um desenvolvimento muito mais rápido e efetivo em relação ao projeto em Assembly 8051.
+
+- **Possibilidade de Injeção de Assembly**:
+Por fim, destaca-se que a possibilidade de utilizar Assembly diretamente no código, permite que problemas críticos envolvendo equívocos de compilação sejam remediados com o uso direto de Assembly no projeto.
+
+### Desvantagens: 
+- **Menor eficiência de execução e espaço**:
+
+Durante o desenvolvimento do projeto em Assembly 8051, foi necessário uma otimização do uso de espaço em nível de precisar olhar para a memória de programa do 8051 diretamente durante o processo de desenvolvimento, o que produziu um código mais eficiente em perspectiva de espaço. Além disso, como o projeto foi desenvolvido diretamente no Assembly, todas as funcionalidades foram pensadas em termos das intruções da arquitetura, o que torna a execução da aplicação mais eficiente. O que não ocorreu com o projeto do PIC, em vista que otimização de memória e o ISA não foram levados em consideração durante o desenvolvimento.
+
+Essa comparação pode ser realizada de forma mais clara observando o assembly produzido pelo projeto:
+```bash
+gpdasm -p p18f4550 -csno main.hex > asmfile.dis
+```
+Apesar de que a comparação direta entre Assemblys não ser justa por tratarem-se de duas arquiteturas distintas, a constatação ainda é válida, principalmente levando em conta que a abstração fornecida pelos compiladores geralmente vem associada a uma perda de desempenho, por menor que seja.
+
+### Conclusão:
+
+O Projeto desenvolvido em Assembly do 8051, apesar de mais otimizado, acaba sendo uma solução menos atrativa que a adotada em Linguagem C, pois o uso de uma Linguagem de Programação propriamente dita, permite um desenvolvimento mais facilitado e um resultado final mais compreensível para outros desenvolvedores que o código em Assembly. Além de que a possibilidade do uso de Assembly diretamente em trechos do projeto, permite que certas tarefas que requerem instruções especiais sejam realizadas sem perda de desempenho, o que traz o "melhor de ambos os mundos".
+
 ```asm
+; Project Develop in 8051 Assembly for a Similar Application
 ORG 0  ; Set start of program
 
 
