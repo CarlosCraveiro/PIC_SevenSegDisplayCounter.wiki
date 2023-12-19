@@ -49,7 +49,7 @@ As interrupções externas são disparadas por eventos externos ao microcontrola
 Essas interrupções, asssim como muitas outras, desencadeiam o que é chamado de **ISRs**, ou Rotina de Serviço de Interrupção, que são trechos de código executados após o ocorrimento de uma interrupção. Sendo o que define de fato a resposta do microcontrolador a eventos citados.
 
 ### *Look Up Table* (LUT) para interação com o Display
-
+Uma tabela de consulta (Look Up Table, LUT) é uma perfeita solução para a conversão de valores em decimal para o padrão correspondente em um display de sete segmentos, principalmente se for implementada utilizando um array. Nesse caso, armazena-se em uma dada posição, o símbolo cujo padrão corresponde a representação do valor decimal do index correspondente.
 
 ## Implementação
 
