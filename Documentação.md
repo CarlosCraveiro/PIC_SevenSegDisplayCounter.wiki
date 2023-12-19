@@ -11,7 +11,7 @@ Gostaria de mencionar que este projeto foi desenvolvido para a disciplina [**SEL
 
 
 ## Introdução
-Serão abordados os conceitos chave para a compreensão do funcionamento do código:
+Nesta seção, abordados os conceitos chave para a compreensão do funcionamento do código.
 
 ### Temporização
 
@@ -19,40 +19,40 @@ A temporização em microcontroladores se dá, em suma, através da regulação 
 
 Muito simples! Como se trata de um registrador, podemos escolher em que valor iniciamos a contagem e assim regular o período entre os **overflows**. Assumindo um **timer** de **16 bits** (valor máximo **0xFFFF** ou **65535**):
 
-$$\Large T_{overflow} = \frac{65535 - valor_{o}}{F_{interna}}$$
+$$\Large t_{\text{overflow}} = \frac{65535 - valor_{o}}{f_{\text{interna}}}$$
 
-Onde $T_{overflow}$ é o tempo de transborda, $valor_{o}$ é o valor inicial do registrador e $F_{interna}$ é a frequência entre incrementos do registrador (definida internamente).
+em que $t_{\text{overflow}}$ é o tempo de transborda, $valor_{o}$ é o valor inicial do registrador e $f_{\text{interna}}$ é a frequência entre incrementos do registrador (definida internamente).
 
-Contudo, e se quisermos um ajuste maior dos tempos possíveis para uma dada frequência interna fixa? Neste caso, precisamos levar em consideração o chamado **pré-escalador** (prescaler). Mas o que seria isso? O **pré-escalador** é uma ferramenta que nos permite pré escalar uma dada frequência de referência e fornecer um novo valor frequência escalado da referência. No caso o **pré-escalador** do PIC18F4550, ele é definido por software e fornece novos valores de frequência menores que a frequência de referência (permitindo assim a escolha de períodos maiores).
+Contudo, e se quisermos um ajuste maior dos tempos possíveis, para uma dada frequência interna fixa? Neste caso, precisamos levar em consideração o chamado **pré-escalador** (prescaler). Mas o que seria isso? O **pré-escalador** é uma ferramenta que nos permite pré escalar uma dada frequência de referência e fornecer um novo valor frequência escalado da referência. No contexto deste projeto, o **pré-escalador** do PIC18F4550 é definido por software e fornece novos valores de frequência menores que a frequência de referência (permitindo assim a escolha de períodos maiores).
 
-Neste caso, o período de overflow para um **prescale** de **1:32** seria:
+O período de overflow para um **prescale** de **1:32** seria:
 
-$$\Large T_{overflow} = \frac{32\cdot(65535 - valor_{o})}{F_{interna}}$$
+$$\Large t_{\text{overflow}} = \frac{32\cdot(65535 - valor_{o})}{f_{\text{interna}}}.$$
 
-Considerando que para o PIC18F4550 a frequência usada no **timer** é sempre $1/4$ da frequência do cristal oscilador $F_{osc}$, a formula completa seria:
+Considerando que, para o PIC18F4550, a frequência usada no **timer** é sempre $1/4$ da frequência do cristal oscilador $f_{\text{osc}}$, a fórmula completa seria:
 
-$$\Large T_{overflow} = \frac{4\cdot32\cdot(65535 - valor_{o})}{F_{osc}}$$
+$$\Large t_{\text{overflow}} = \frac{4\cdot32\cdot(65535 - valor_{o})}{f_{\text{osc}}}.$$
 
-Por fim, como descobrimos o valor inicial? Neste caso, assumindo um cristal de $8\,MHz$ e um $T_{overflow}$ de 1s, teríamos:
+Por fim, como descobrimos o valor inicial? Neste caso, assumindo um cristal de $8\hspace{0.1cm}\text{MHz}$ e um $t_{\text{overflow}}$ de 1s, teríamos:
 
 $$\Large valor_{o} = 65535 - \frac{8\cdot10^{6}}{32\cdot 4} = 3035$$
 
-Que em hexadecimal corresponde a **0x0BDB**!
+que em hexadecimal corresponde a **0x0BDB**!
 
 ### Interrupções no PIC18F4550
 Como uma breve recapitulação, devemos lembrar que **interrupções** são sinais emitidos por hardware ou software que interrompem a execução principal de um programa para tratar um evento específico. Elas permitem que o sistema responda imediatamente a certas condições, como ações de I/O, eventos de temporização ou outras condições de hardware, antes de retornar à execução normal.
 
 O PIC18F4550 possui um sistema de interrupções que inclui uma variedade de fontes de interrupção, mas voltaremos nossa atenção para as **externas** e de **temporização**.
 
-As interrupções externas são disparadas por eventos externos ao microcontrolador, como a mudança de estado em um pino de I/O, e muito comuns em aplicações que necessitam responder a ações do usuário (como pressionar um botão) ou a sinais de sensores. Já as de temporização, ocorrem em resposta ao fenômeno de  **overflow** do registrador de Timer (fenômeno já discutido anteriormente).
+As interrupções externas são disparadas por eventos externos ao microcontrolador, como a mudança de estado em um pino de I/O, e muito comuns em aplicações que necessitam responder a ações do usuário (como pressionar um botão) ou a sinais de sensores. Já as de temporização ocorrem em resposta ao fenômeno de  **overflow** do registrador de Timer (fenômeno já discutido anteriormente).
 
-Essas interrupções, asssim como muitas outras, desencadeiam o que é chamado de **ISRs**, ou Rotina de Serviço de Interrupção, que são trechos de código executados após o ocorrimento de uma interrupção. Sendo o que define de fato a resposta do microcontrolador a eventos citados.
+Essas interrupções, asssim como muitas outras, desencadeiam o que é chamado de **ISRs**, ou Rotina de Serviço de Interrupção, que são trechos de código executados após o ocorrimento de uma interrupção. As ISRs definem as respostas do microcontrolador aos eventos citados.
 
 ### *Look Up Table* (LUT) para interação com o Display
-Uma tabela de consulta (Look Up Table, LUT) é uma perfeita solução para a conversão de valores em decimal para o padrão correspondente em um display de sete segmentos, principalmente se for implementada utilizando um array. Nesse caso, armazena-se em uma dada posição, o símbolo cujo padrão corresponde a representação do valor decimal do index correspondente.
+Uma tabela de consulta (Look Up Table, LUT) é uma perfeita solução para a conversão de valores em decimal para o padrão correspondente num display de sete segmentos, principalmente se for implementada utilizando um array. Nesse caso, armazena-se em uma dada posição, o símbolo cujo padrão corresponde a representação do valor decimal do index correspondente.
 
 ## Implementação
-A implementação detalhada pode ser obtida observando o código `src/main.c`, mas destacando pontos relevantes:
+A implementação detalhada pode ser obtida observando o código `src/main.c`, mas destacamos pontos relevantes:
 ### Valor Inicial do Timer
 ```c
 struct {
@@ -73,52 +73,52 @@ O valor do timer ao longo do código foi configurado como consta acima.
 
 ### Configurações de Timer e Interrupções
 ```c
-/* Setups Timer0 */
+// Setups Timer0
 void setup_timer(void) { 
-    T0CONbits.TMR0ON = 0b0; // Timer0 Turn OFF
-    T0CONbits.T08BIT = 0b0; // 16 bit counter
-    T0CONbits.T0CS = 0b0;   // Internal Instruction Cycle Clock (CLKO)
-    T0CONbits.T0SE = 0b0;   // Low->High trigger
-    T0CONbits.PSA = 0b0;    // Enable Prescale
-    T0CONbits.T0PS = 0b100; // 1:32 Prescale 
+    T0CONbits.TMR0ON = 0b0; // Timer0 Turn OFF.
+    T0CONbits.T08BIT = 0b0; // 16 bit counter.
+    T0CONbits.T0CS = 0b0;   // Internal Instruction Cycle Clock (CLKO).
+    T0CONbits.T0SE = 0b0;   // Low->High trigger.
+    T0CONbits.PSA = 0b0;    // Enable Prescale.
+    T0CONbits.T0PS = 0b100; // 1:32 Prescale.
 }
 ```
 O Timer0 foi utilizado como Timer e configurado como consta acima.
 
 ```c
-/* Set up Global Interrupts */
+// Set up Global Interrupts
 void setup_interrupts(void) {
-    /* General Interrupt configuration */
-    INTCONbits.GIEH = 1;    // Enables High Priority Interrupts
-    INTCONbits.GIEL = 1;    // Enables Low Priority Interrupts
-    RCONbits.IPEN = 1;      // Enable priority levels for interrupts (handle both high and low)
+    // General Interrupt configuration.
+    INTCONbits.GIEH = 1;    // Enables High Priority Interrupts.
+    INTCONbits.GIEL = 1;    // Enables Low Priority Interrupts.
+    RCONbits.IPEN = 1;      // Enable priority levels for interrupts (handle both high and low).
 
-    /* Enable and priorizes timer interrupts */
-    ISR_TIMER_FLAG = 0;     // Clears Interrupt Timer Flag 
-    INTCONbits.TMR0IE = 1;  // Enable Timer0 Interrupt
-    INTCON2bits.TMR0IP = 1; // Set Timer0 Interrupt as a High Priority Interrupt
+    // Enable and priorizes timer interrupts
+    ISR_TIMER_FLAG = 0;     // Clears Interrupt Timer Flag.
+    INTCONbits.TMR0IE = 1;  // Enable Timer0 Interrupt.
+    INTCON2bits.TMR0IP = 1; // Set Timer0 Interrupt as a High Priority Interrupt.
 
-    /* Enable and priorizes external interrupts */
-    ISR_RB0_FLAG = 0;       // Clears Interrupt for RB0(INT0) Flag
-    ISR_RB1_FLAG = 0;       // Clears Interrupt for RB1(INT1) Flag
-    INTCON3bits.INT1IP = 0; // Set Priority INT1 to Low
-                            // Priority of INT0 is immutably High 
-    INTCONbits.INT0IE = 1;  // Enable INT0 as External Interrupt
-    INTCON3bits.INT1IE = 1; // Enable INT1 as External Interrupt
+    // Enable and priorizes external interrupts.
+    ISR_RB0_FLAG = 0;       // Clears Interrupt for RB0(INT0) Flag.
+    ISR_RB1_FLAG = 0;       // Clears Interrupt for RB1(INT1) Flag.
+    INTCON3bits.INT1IP = 0; // Set Priority INT1 to Low.
+                            // Priority of INT0 is immutably High.
+    INTCONbits.INT0IE = 1;  // Enable INT0 as External Interrupt.
+    INTCON3bits.INT1IE = 1; // Enable INT1 as External Interrupt.
 
-    // Sets interruption to rising edge trigger
-    INTCON2bits.INTEDG0 = 1;// rising edge for INT0
-    INTCON2bits.INTEDG1 = 1;// rising edge for INT1
+    // Sets interruption to rising edge trigger.
+    INTCON2bits.INTEDG0 = 1;// rising edge for INT0.
+    INTCON2bits.INTEDG1 = 1;// rising edge for INT1.
 }
 ```
 As configurações de interrupts constam acima. Destaca-se que a escolha de INT1 como prioridade baixa se deu por motivos de aprendizado (utilizar mais funcionalidades do PIC18F4550) do que por requisitos de aplicação.
 
 ```c
 //Some code
-/* High Interrupt Service Routine (Deals with INT0 and Timer0 Interrupt) */
+// High Interrupt Service Routine (Deals with INT0 and Timer0 Interrupt)
 void high_isr(void) __interrupt(1) {
 //Some code
-/* Low Interrupt Service Routine (Deals with INT1) */
+//Low Interrupt Service Routine (Deals with INT1)
 void low_isr(void) __interrupt(2) {
 //Some code
 ```
@@ -139,8 +139,8 @@ Dentro das ISRs, cada trecho de interrupção verifica se o evento que desencade
 ### Detalhes sobre a LUT
 ```c
 unsigned int ssg_lut[10];
-//Some Code
-/* Seven Segments LUT Configuration */
+// Some Code
+// Seven Segments LUT Configuration
 // Macro for use the LUT
 #define DISPLAY(VALUE) (\
     (VALUE >= 0 && VALUE <= 9)? ssg_lut[VALUE] : 0x00 \
@@ -152,7 +152,7 @@ SSG_DISPLAY = DISPLAY(counter); // Displays the counter at SSG Display
 A LUT utilizada foi implementada como um array, inicializado por uma função chamada `configure_ssg_lut()` e é chamada pela Macro Display que assegura que não haja busca de um index não populado.
 
 ## Comparação com Implementação em Assembly 8051
-O código em assembly anexo a esta seção foi desenvolvido para a mesma aplicação (apenas algumas leves diferenças na especificação), mas visando o uso do microcontrolador 8051 ao invés de PICs da família 18.
+O código em assembly anexo a esta seção foi desenvolvido para a mesma aplicação (com apenas algumas leves diferenças na especificação), mas visando o uso do microcontrolador 8051 ao invés de PICs da família 18.
 
 As principais diferenças observadas no desenvolvimento de ambos os projetos foram:
 
@@ -163,10 +163,10 @@ Principalmente pela possibilidade do uso de Macros, Variáveis, Structs, Arrays 
 
 - **Desenvolvimento menos custoso**:
 
-Parte significativa do processo configuração do microcontrolador foi abstraída para o uso de diretivas de compilação, e configuração de Macros, o que facilitou o processo de implementação do código. Além, de que, o uso das já citadas estruturas básicas da linguagem permitiram um desenvolvimento muito mais rápido e efetivo em relação ao projeto em Assembly 8051.
+Parte significativa do processo configuração do microcontrolador foi abstraída para o uso de diretivas de compilação, e configuração de Macros, o que facilitou o processo de implementação do código. Além disso, o uso das já citadas estruturas básicas da linguagem permitiram um desenvolvimento muito mais rápido e efetivo em relação ao projeto em Assembly 8051.
 
 - **Possibilidade de Injeção de Assembly**:
-Por fim, destaca-se que a possibilidade de utilizar Assembly diretamente no código, permite que problemas críticos envolvendo equívocos de compilação sejam remediados com o uso direto de Assembly no projeto.
+Por fim, destaca-se que a possibilidade de utilizar Assembly diretamente no código permite que problemas críticos, envolvendo equívocos de compilação, sejam remediados com o uso direto de Assembly no projeto.
 
 ### Desvantagens: 
 - **Menor eficiência de execução e espaço**:
@@ -181,7 +181,7 @@ Apesar de que a comparação direta entre Assemblys não ser justa por tratarem-
 
 ### Conclusão:
 
-O Projeto desenvolvido em Assembly do 8051, apesar de mais otimizado, acaba sendo uma solução menos atrativa que a adotada em Linguagem C, pois o uso de uma Linguagem de Programação propriamente dita, permite um desenvolvimento mais facilitado e um resultado final mais compreensível para outros desenvolvedores que o código em Assembly. Além de que a possibilidade do uso de Assembly diretamente em trechos do projeto, permite que certas tarefas que requerem instruções especiais sejam realizadas sem perda de desempenho, o que traz o "melhor de ambos os mundos".
+O Projeto desenvolvido em Assembly do 8051, apesar de mais otimizado, acaba sendo uma solução menos atrativa que a adotada em Linguagem C, pois o uso de uma Linguagem de Programação propriamente dita permite um desenvolvimento mais facilitado e um resultado final mais compreensível para outros desenvolvedores que o código em Assembly. Além disso, a possibilidade do uso de Assembly diretamente em trechos do projeto permite que certas tarefas que requerem instruções especiais sejam realizadas sem perda de desempenho, o que traz o "melhor de ambos os mundos".
 
 ```asm
 ; Project Develop in 8051 Assembly for a Similar Application
