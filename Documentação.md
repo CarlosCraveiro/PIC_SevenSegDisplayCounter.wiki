@@ -72,7 +72,7 @@ void setup_timer(void) {
     T0CONbits.T0CS = 0b0;   // Internal Instruction Cycle Clock (CLKO)
     T0CONbits.T0SE = 0b0;   // Low->High trigger
     T0CONbits.PSA = 0b0;    // Enable Prescale
-    T0CONbits.T0PS = 0b110; // 1:32 Prescale 
+    T0CONbits.T0PS = 0b100; // 1:32 Prescale 
 }
 ```
 
